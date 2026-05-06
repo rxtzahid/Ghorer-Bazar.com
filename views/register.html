@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>নিবন্ধন - ঘরের বাজার</title>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="container">
+    <div class="navbar-inner">
+      <a href="/" class="navbar-logo">🛒 ঘরের <span>বাজার</span></a>
+    </div>
+  </div>
+</nav>
+
+<div class="auth-page">
+  <div class="auth-card">
+    <div class="auth-logo">🛒 ঘরের <span>বাজার</span></div>
+    <div class="auth-subtitle">নতুন অ্যাকাউন্ট তৈরি করুন</div>
+
+    <div class="form-group">
+      <label>পূর্ণ নাম *</label>
+      <input type="text" id="name" placeholder="আপনার পুরো নাম">
+    </div>
+    <div class="form-group">
+      <label>ইমেইল ঠিকানা *</label>
+      <input type="email" id="email" placeholder="example@email.com">
+    </div>
+    <div class="form-group">
+      <label>মোবাইল নম্বর *</label>
+      <input type="tel" id="phone" placeholder="01XXXXXXXXX">
+    </div>
+    <div class="form-group">
+      <label>পাসওয়ার্ড *</label>
+      <input type="password" id="password" placeholder="কমপক্ষে ৬ অক্ষর">
+    </div>
+    <div class="form-group">
+      <label>পাসওয়ার্ড নিশ্চিত করুন *</label>
+      <input type="password" id="confirm" placeholder="আবার পাসওয়ার্ড দিন">
+    </div>
+
+    <button class="btn btn-green btn-full" onclick="doRegister()">নিবন্ধন করুন</button>
+
+    <div class="auth-switch mt-16">
+      ইতিমধ্যে অ্যাকাউন্ট আছে? <a href="/login">লগইন করুন</a>
+    </div>
+  </div>
+</div>
+
+<script src="/js/main.js"></script>
+<script>
+async function doRegister() {
+  const name = document.getElementById('name').value.trim();
+  const email = document.getElementById('email').value.trim();
+  const phone = document.getElementById('phone').value.trim();
+  const password = document.getElementById('password').value;
+  const confirm = document.getElementById('confirm').value;
+
+  if (!name || !email || !phone || !password || !confirm) {
+    showToast('সব তথ্য পূরণ করুন।', 'error'); return;
+  }
+  if (password !== confirm) {
+    showToast('পাসওয়ার্ড মিলছে না।', 'error'); return;
+  }
+  if (password.length < 6) {
+    showToast('পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।', 'error'); return;
+  }
+  if (!/^01[3-9]\d{8}$/.test(phone)) {
+    showToast('সঠিক মোবাইল নম্বর দিন।', 'error'); return;
+  }
+
+  const btn = document.querySelector('.btn-green');
+  btn.disabled = true; btn.textContent = 'নিবন্ধন হচ্ছে...';
+
+  const res = await fetch('/auth/register', {
+    method: 'POST', headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({ name, email, phone, password })
+  });
+  const data = await res.json();
+
+  if (data.success) {
+    showToast('নিবন্ধন সফল! 🎉');
+    setTimeout(() => window.location.href = '/', 1200);
+  } else {
+    showToast(data.message, 'error');
+    btn.disabled = false; btn.textContent = 'নিবন্ধন করুন';
+  }
+}
+</script>
+</body>
+</html>

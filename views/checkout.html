@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>চেকআউট - ঘরের বাজার</title>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="container">
+    <div class="navbar-inner">
+      <a href="/" class="navbar-logo">🛒 ঘরের <span>বাজার</span></a>
+      <div class="navbar-actions">
+        <a href="/cart" class="cart-icon">
+          <span>🛒</span><span>কার্ট</span>
+          <span class="badge" id="cart-count" style="display:none">0</span>
+        </a>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<div class="page-header">
+  <div class="container">
+    <h1>চেকআউট</h1>
+    <div class="breadcrumb"><a href="/">হোম</a> › <a href="/cart">কার্ট</a> › চেকআউট</div>
+  </div>
+</div>
+
+<div class="container">
+  <div class="checkout-page">
+    <!-- Form -->
+    <div>
+      <div class="checkout-form">
+        <h2>ডেলিভারি তথ্য</h2>
+        <div class="form-row">
+          <div class="form-group">
+            <label>পূর্ণ নাম *</label>
+            <input type="text" id="c-name" placeholder="আপনার নাম" required>
+          </div>
+          <div class="form-group">
+            <label>মোবাইল নম্বর *</label>
+            <input type="tel" id="c-phone" placeholder="01XXXXXXXXX" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>বিস্তারিত ঠিকানা *</label>
+          <textarea id="c-address" rows="3" placeholder="বাড়ি নং, রাস্তা, এলাকা..." required style="resize:vertical"></textarea>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>এলাকা / থানা *</label>
+            <select id="c-area">
+              <option value="">এলাকা বেছে নিন</option>
+              <option>মিরপুর</option><option>গুলশান</option><option>ধানমন্ডি</option>
+              <option>উত্তরা</option><option>মতিঝিল</option><option>মোহাম্মদপুর</option>
+              <option>বাড্ডা</option><option>রামপুরা</option><option>যাত্রাবাড়ী</option>
+              <option>পাটুয়াখালী</option><option>বরিশাল</option><option>অন্যান্য</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>ডেলিভারি সময়</label>
+            <select id="c-time">
+              <option>যত তাড়াতাড়ি সম্ভব (৬০ মিনিট)</option>
+              <option>সকাল ৯টা - দুপুর ১২টা</option>
+              <option>দুপুর ১২টা - বিকাল ৩টা</option>
+              <option>বিকাল ৩টা - সন্ধ্যা ৬টা</option>
+              <option>সন্ধ্যা ৬টা - রাত ৯টা</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>বিশেষ নির্দেশনা</label>
+          <input type="text" id="c-note" placeholder="ডেলিভারি ম্যানের জন্য কোনো বার্তা?">
+        </div>
+      </div>
+
+      <div class="checkout-form mt-16">
+        <h2>পেমেন্ট পদ্ধতি</h2>
+        <div class="payment-options">
+          <label class="payment-option selected" id="pay-cod">
+            <input type="radio" name="payment" value="cod" checked onchange="selectPayment(this)">
+            <span class="payment-icon">💵</span>
+            <div>
+              <div class="bold">ক্যাশ অন ডেলিভারি</div>
+              <div class="text-small text-muted">পণ্য পেলে টাকা দিন</div>
+            </div>
+          </label>
+          <label class="payment-option" id="pay-bkash">
+            <input type="radio" name="payment" value="bkash" onchange="selectPayment(this)">
+            <span class="payment-icon">📱</span>
+            <div>
+              <div class="bold">বিকাশ</div>
+              <div class="text-small text-muted">বিকাশে পেমেন্ট করুন</div>
+            </div>
+          </label>
+          <label class="payment-option" id="pay-nagad">
+            <input type="radio" name="payment" value="nagad" onchange="selectPayment(this)">
+            <span class="payment-icon">💳</span>
+            <div>
+              <div class="bold">নগদ</div>
+              <div class="text-small text-muted">নগদে পেমেন্ট করুন</div>
+            </div>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Summary -->
+    <div>
+      <div class="order-summary" style="position:sticky;top:80px">
+        <h3>অর্ডার সারসংক্ষেপ</h3>
+        <div id="order-items"></div>
+        <div class="summary-row"><span>সাবটোটাল</span><span id="subtotal">৳০</span></div>
+        <div class="summary-row"><span>ডেলিভারি</span><span>৳৬০</span></div>
+        <div class="summary-row total"><span>মোট</span><span id="grand-total">৳৬০</span></div>
+        <button class="btn btn-green btn-full mt-16" onclick="placeOrder()">
+          অর্ডার দিন ✓
+        </button>
+        <p class="text-small text-muted text-center mt-8">অর্ডার দেওয়ার আগে সব তথ্য যাচাই করুন।</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="/js/main.js"></script>
+<script>
+function selectPayment(input) {
+  document.querySelectorAll('.payment-option').forEach(el => el.classList.remove('selected'));
+  input.closest('.payment-option').classList.add('selected');
+}
+
+async function loadSummary() {
+  const res = await fetch('/cart/');
+  const { cart } = await res.json();
+
+  if (!cart || cart.length === 0) {
+    window.location.href = '/cart';
+    return;
+  }
+
+  const subtotal = cart.reduce((s, i) => s + i.price * i.quantity, 0);
+  document.getElementById('subtotal').textContent = '৳' + subtotal;
+  document.getElementById('grand-total').textContent = '৳' + (subtotal + 60);
+  document.getElementById('order-items').innerHTML = cart.map(i => `
+    <div class="summary-row text-small">
+      <span>${i.name} × ${i.quantity}</span>
+      <span>৳${i.price * i.quantity}</span>
+    </div>`).join('') + '<hr style="border:none;border-top:1px solid var(--border);margin:12px 0">';
+}
+
+async function placeOrder() {
+  const name = document.getElementById('c-name').value.trim();
+  const phone = document.getElementById('c-phone').value.trim();
+  const address = document.getElementById('c-address').value.trim();
+  const area = document.getElementById('c-area').value;
+  const paymentMethod = document.querySelector('input[name="payment"]:checked').value;
+
+  if (!name || !phone || !address || !area) {
+    showToast('সকল তারকা (*) চিহ্নিত তথ্য পূরণ করুন।', 'error');
+    return;
+  }
+  if (!/^01[3-9]\d{8}$/.test(phone)) {
+    showToast('সঠিক মোবাইল নম্বর দিন।', 'error');
+    return;
+  }
+
+  const btn = document.querySelector('button[onclick="placeOrder()"]');
+  btn.disabled = true;
+  btn.textContent = 'প্রক্রিয়াকরণ...';
+
+  const res = await fetch('/orders/place', {
+    method: 'POST', headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({ name, phone, address, area, paymentMethod })
+  });
+  const data = await res.json();
+
+  if (data.success) {
+    window.location.href = '/order-confirmation?id=' + data.orderId;
+  } else {
+    showToast(data.message, 'error');
+    btn.disabled = false;
+    btn.textContent = 'অর্ডার দিন ✓';
+  }
+}
+
+loadSummary();
+</script>
+</body>
+</html>

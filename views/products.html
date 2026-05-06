@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>পণ্যসমূহ - ঘরের বাজার</title>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="container">
+    <div class="navbar-inner">
+      <a href="/" class="navbar-logo">🛒 ঘরের <span>বাজার</span></a>
+      <div class="navbar-search">
+        <input type="text" id="search-input" placeholder="পণ্য খুঁজুন...">
+        <button id="search-btn">🔍</button>
+      </div>
+      <div class="navbar-actions">
+        <a href="/cart" class="cart-icon">
+          <span>🛒</span><span>কার্ট</span>
+          <span class="badge" id="cart-count" style="display:none">0</span>
+        </a>
+        <a href="/login" id="user-btn"><span>👤</span><span>লগইন</span></a>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<div class="page-header">
+  <div class="container">
+    <h1>সকল পণ্য</h1>
+    <div class="breadcrumb"><a href="/">হোম</a> › পণ্য</div>
+  </div>
+</div>
+
+<div class="container">
+  <div class="products-page">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <h3>ফিল্টার করুন</h3>
+      <div class="filter-group">
+        <label>ক্যাটাগরি</label>
+        <div id="category-filters"></div>
+      </div>
+      <div class="filter-group">
+        <label>মূল্য অনুযায়ী সাজান</label>
+        <label class="filter-option">
+          <input type="radio" name="sort" value="" checked onchange="applyFilters()"> সাধারণ
+        </label>
+        <label class="filter-option">
+          <input type="radio" name="sort" value="price-asc" onchange="applyFilters()"> কম দাম আগে
+        </label>
+        <label class="filter-option">
+          <input type="radio" name="sort" value="price-desc" onchange="applyFilters()"> বেশি দাম আগে
+        </label>
+        <label class="filter-option">
+          <input type="radio" name="sort" value="rating" onchange="applyFilters()"> রেটিং অনুযায়ী
+        </label>
+      </div>
+      <button class="btn btn-outline btn-full btn-sm" onclick="resetFilters()">ফিল্টার রিসেট</button>
+    </aside>
+
+    <!-- Main -->
+    <div>
+      <div class="products-header">
+        <span id="product-count" class="text-muted text-small"></span>
+        <select class="sort-select" onchange="applySortSelect(this.value)">
+          <option value="">সাজান</option>
+          <option value="price-asc">কম দাম</option>
+          <option value="price-desc">বেশি দাম</option>
+          <option value="rating">রেটিং</option>
+        </select>
+      </div>
+      <div class="products-grid" id="products-grid">
+        <div style="grid-column:1/-1;text-align:center;padding:40px;color:var(--text-3)">লোড হচ্ছে...</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer style="background:#1a1a1a;color:#ccc;text-align:center;padding:20px;">
+  <p>© ২০২৪ ঘরের বাজার | <a href="/" style="color:var(--green)">হোমে ফিরুন</a></p>
+</footer>
+
+<script src="/js/main.js"></script>
+<script>
+const catIcons = { সবজি:'🥦', মাছ:'🐟', মাংস:'🥩', চাল:'🌾', তেল:'🫙', ডেইরি:'🥛', ডাল:'🫘', ফল:'🍎', মশলা:'🧄' };
+let allProducts = [], selectedCategory = '', currentSort = '';
+
+const params = new URLSearchParams(location.search);
+if (params.get('category')) selectedCategory = params.get('category');
+if (params.get('search')) document.getElementById('search-input').value = params.get('search');
+
+async function loadProducts() {
+  const [pRes, cRes] = await Promise.all([fetch('/products/all'), fetch('/products/categories')]);
+  allProducts = (await pRes.json()).products;
+  const { categories } = await cRes.json();
+
+  document.getElementById('category-filters').innerHTML = `
+    <label class="filter-option">
+      <input type="radio" name="cat" value="" ${!selectedCategory?'checked':''} onchange="selectCat('')"> সব ক্যাটাগরি
+    </label>` +
+    categories.map(c => `
+    <label class="filter-option">
+      <input type="radio" name="cat" value="${c}" ${selectedCategory===c?'checked':''} onchange="selectCat('${c}')">
+      ${catIcons[c]||'🛍️'} ${c}
+    </label>`).join('');
+
+  applyFilters();
+}
+
+function selectCat(c) { selectedCategory = c; applyFilters(); }
+
+function applyFilters() {
+  const sort = document.querySelector('input[name="sort"]:checked')?.value || '';
+  const search = document.getElementById('search-input').value.trim();
+  currentSort = sort;
+
+  let result = [...allProducts];
+  if (selectedCategory) result = result.filter(p => p.category === selectedCategory);
+  if (search) result = result.filter(p => p.name.includes(search));
+  if (sort === 'price-asc') result.sort((a,b) => a.price - b.price);
+  if (sort === 'price-desc') result.sort((a,b) => b.price - a.price);
+  if (sort === 'rating') result.sort((a,b) => b.rating - a.rating);
+
+  renderProducts(result);
+}
+
+function applySortSelect(v) {
+  const r = document.querySelector(`input[name="sort"][value="${v}"]`);
+  if (r) r.checked = true;
+  applyFilters();
+}
+
+function resetFilters() {
+  selectedCategory = '';
+  document.getElementById('search-input').value = '';
+  document.querySelector('input[name="sort"][value=""]').checked = true;
+  document.querySelector('input[name="cat"][value=""]').checked = true;
+  applyFilters();
+}
+
+function renderProducts(products) {
+  document.getElementById('product-count').textContent = products.length + 'টি পণ্য পাওয়া গেছে';
+  if (products.length === 0) {
+    document.getElementById('products-grid').innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:60px;color:var(--text-3)"><div style="font-size:60px">😔</div><p>কোনো পণ্য পাওয়া যায়নি।</p></div>`;
+    return;
+  }
+  document.getElementById('products-grid').innerHTML = products.map(p => `
+    <div class="product-card">
+      <div class="product-img">${catIcons[p.category]||'🛍️'}</div>
+      <div class="product-body">
+        <div class="product-name">${p.name}</div>
+        <div class="product-unit">প্রতি ${p.unit}</div>
+        <div class="product-rating">⭐ ${p.rating} | স্টক: ${p.stock}</div>
+        <div class="product-footer mt-8">
+          <span class="product-price">৳${p.price}</span>
+          <div id="ctrl-${p.id}">
+            <button class="add-btn" onclick="handleAdd(${p.id},'${p.name}',${p.price},'${p.unit}')">+ যোগ করুন</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+async function handleAdd(id, name, price, unit) {
+  await addToCart(id, name, price, unit);
+}
+
+loadProducts();
+</script>
+</body>
+</html>

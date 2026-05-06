@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>অর্ডার নিশ্চিত - ঘরের বাজার</title>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="container">
+    <div class="navbar-inner">
+      <a href="/" class="navbar-logo">🛒 ঘরের <span>বাজার</span></a>
+    </div>
+  </div>
+</nav>
+
+<div style="min-height:calc(100vh - 64px);display:flex;align-items:center;justify-content:center;padding:24px;">
+  <div style="max-width:500px;width:100%;">
+    <div class="card text-center" style="padding:40px;">
+      <div style="font-size:80px;margin-bottom:16px;">✅</div>
+      <h1 style="font-size:26px;font-weight:700;color:var(--green);margin-bottom:8px;">অর্ডার সফল!</h1>
+      <p class="text-muted mb-24">আপনার অর্ডার গ্রহণ করা হয়েছে।</p>
+
+      <div style="background:var(--green-light);border-radius:var(--radius);padding:20px;margin-bottom:24px;text-align:left;">
+        <div class="flex-between mb-8">
+          <span class="text-muted text-small">অর্ডার নম্বর</span>
+          <strong id="order-id" style="color:var(--green);font-size:16px;"></strong>
+        </div>
+        <div class="flex-between mb-8">
+          <span class="text-muted text-small">ডেলিভারি সময়</span>
+          <strong>৬০ মিনিটের মধ্যে</strong>
+        </div>
+        <div class="flex-between">
+          <span class="text-muted text-small">পেমেন্ট</span>
+          <strong id="payment-method"></strong>
+        </div>
+      </div>
+
+      <div id="order-details" style="text-align:left;margin-bottom:24px;"></div>
+
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <a id="track-btn" href="/order-tracking" class="btn btn-green btn-full">📍 অর্ডার ট্র্যাক করুন</a>
+        <a href="/" class="btn btn-outline btn-full">🏠 হোমে ফিরুন</a>
+        <a href="/products" class="btn btn-full" style="background:var(--orange-light);color:var(--orange)">🛒 আরও কেনাকাটা</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="/js/main.js"></script>
+<script>
+const params = new URLSearchParams(location.search);
+const orderId = params.get('id');
+
+if (orderId) {
+  document.getElementById('order-id').textContent = '#' + orderId;
+  document.getElementById('track-btn').href = '/order-tracking?id=' + orderId;
+
+  fetch('/orders/track/' + orderId).then(r => r.json()).then(data => {
+    if (data.success) {
+      const o = data.order;
+      const payLabels = { cod:'ক্যাশ অন ডেলিভারি', bkash:'বিকাশ', nagad:'নগদ' };
+      document.getElementById('payment-method').textContent = payLabels[o.paymentMethod] || o.paymentMethod;
+
+      document.getElementById('order-details').innerHTML = `
+        <h3 style="font-size:15px;font-weight:700;margin-bottom:12px;">অর্ডারকৃত পণ্য</h3>
+        ${o.items.map(i => `
+          <div class="flex-between text-small" style="padding:6px 0;border-bottom:1px solid var(--border)">
+            <span>${i.name} × ${i.quantity}</span>
+            <span>৳${i.price * i.quantity}</span>
+          </div>`).join('')}
+        <div class="flex-between" style="padding:10px 0;font-weight:700">
+          <span>মোট</span>
+          <span>৳${o.grandTotal}</span>
+        </div>
+      `;
+    }
+  });
+}
+</script>
+</body>
+</html>

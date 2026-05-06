@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>কার্ট - ঘরের বাজার</title>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="container">
+    <div class="navbar-inner">
+      <a href="/" class="navbar-logo">🛒 ঘরের <span>বাজার</span></a>
+      <div class="navbar-search">
+        <input type="text" id="search-input" placeholder="পণ্য খুঁজুন...">
+        <button id="search-btn">🔍</button>
+      </div>
+      <div class="navbar-actions">
+        <a href="/products"><span>🏪</span><span>পণ্য</span></a>
+        <a href="/cart" class="cart-icon">
+          <span>🛒</span><span>কার্ট</span>
+          <span class="badge" id="cart-count" style="display:none">0</span>
+        </a>
+        <a href="/login" id="user-btn"><span>👤</span><span>লগইন</span></a>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<div class="page-header">
+  <div class="container">
+    <h1>আমার কার্ট</h1>
+    <div class="breadcrumb"><a href="/">হোম</a> › কার্ট</div>
+  </div>
+</div>
+
+<div class="container">
+  <div class="cart-page" id="cart-page"></div>
+</div>
+
+<script src="/js/main.js"></script>
+<script>
+const catIcons = { সবজি:'🥦', মাছ:'🐟', মাংস:'🥩', চাল:'🌾', তেল:'🫙', ডেইরি:'🥛', ডাল:'🫘', ফল:'🍎', মশলা:'🧄' };
+
+async function loadCart() {
+  const res = await fetch('/cart/');
+  const { cart } = await res.json();
+  renderCart(cart);
+}
+
+function renderCart(cart) {
+  updateCartCount(cart);
+  const page = document.getElementById('cart-page');
+  if (!cart || cart.length === 0) {
+    page.innerHTML = `<div class="empty-cart" style="grid-column:1/-1">
+      <div class="icon">🛒</div>
+      <h2>কার্ট খালি!</h2>
+      <p class="text-muted mt-8">এখনই পণ্য যোগ করুন।</p>
+      <a href="/products" class="btn btn-green mt-16">পণ্য দেখুন</a>
+    </div>`;
+    return;
+  }
+
+  const subtotal = cart.reduce((s, i) => s + i.price * i.quantity, 0);
+  const delivery = 60;
+  const total = subtotal + delivery;
+
+  page.innerHTML = `
+    <div>
+      <div class="cart-items">
+        <div style="padding:16px 20px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center">
+          <h3>${cart.length}টি পণ্য</h3>
+          <button class="btn btn-sm" style="color:var(--red);background:none;border:1px solid var(--red)" onclick="clearCart()">কার্ট খালি করুন</button>
+        </div>
+        ${cart.map(item => `
+          <div class="cart-item">
+            <div class="cart-item-img">🛍️</div>
+            <div class="cart-item-info">
+              <div class="cart-item-name">${item.name}</div>
+              <div class="text-muted text-small">৳${item.price} × ${item.quantity}</div>
+              <div class="cart-item-price">৳${item.price * item.quantity}</div>
+            </div>
+            <div class="qty-control">
+              <button class="qty-btn" onclick="changeQty(${item.id}, ${item.quantity - 1})">−</button>
+              <span class="qty-num">${item.quantity}</span>
+              <button class="qty-btn" onclick="changeQty(${item.id}, ${item.quantity + 1})">+</button>
+            </div>
+            <button class="cart-item-remove" onclick="removeItem(${item.id})">🗑️</button>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+    <div>
+      <div class="order-summary">
+        <h3>অর্ডার সারসংক্ষেপ</h3>
+        <div class="coupon-input">
+          <input type="text" placeholder="কুপন কোড" id="coupon">
+          <button class="btn btn-outline btn-sm" onclick="applyCoupon()">প্রয়োগ</button>
+        </div>
+        <div class="summary-row"><span>সাবটোটাল</span><span>৳${subtotal}</span></div>
+        <div class="summary-row"><span>ডেলিভারি চার্জ</span><span>৳${delivery}</span></div>
+        <div id="discount-row"></div>
+        <div class="summary-row total"><span>মোট</span><span>৳${total}</span></div>
+        <a href="/checkout" class="btn btn-green btn-full mt-16">চেকআউট করুন →</a>
+        <a href="/products" class="btn btn-outline btn-full mt-8">কেনাকাটা চালিয়ে যান</a>
+      </div>
+    </div>
+  `;
+}
+
+async function changeQty(id, qty) {
+  const res = await fetch('/cart/update', {
+    method: 'POST', headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({ id, quantity: qty })
+  });
+  const data = await res.json();
+  renderCart(data.cart);
+}
+
+async function removeItem(id) {
+  const res = await fetch('/cart/remove', {
+    method: 'POST', headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({ id })
+  });
+  const data = await res.json();
+  renderCart(data.cart);
+  showToast('পণ্য সরানো হয়েছে');
+}
+
+async function clearCart() {
+  if (!confirm('কার্ট সম্পূর্ণ খালি করবেন?')) return;
+  await fetch('/cart/clear', { method: 'POST' });
+  renderCart([]);
+  showToast('কার্ট খালি করা হয়েছে');
+}
+
+function applyCoupon() {
+  const code = document.getElementById('coupon').value.trim().toUpperCase();
+  if (code === 'NEWUSER50') {
+    document.getElementById('discount-row').innerHTML = '<div class="summary-row text-green"><span>ছাড় (NEWUSER50)</span><span>−৳50</span></div>';
+    showToast('কুপন প্রয়োগ হয়েছে! ৫০ টাকা ছাড়।');
+  } else {
+    showToast('অবৈধ কুপন কোড।', 'error');
+  }
+}
+
+loadCart();
+</script>
+</body>
+</html>

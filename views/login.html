@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>লগইন - ঘরের বাজার</title>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="container">
+    <div class="navbar-inner">
+      <a href="/" class="navbar-logo">🛒 ঘরের <span>বাজার</span></a>
+    </div>
+  </div>
+</nav>
+
+<div class="auth-page">
+  <div class="auth-card">
+    <div class="auth-logo">🛒 ঘরের <span>বাজার</span></div>
+    <div class="auth-subtitle">আপনার অ্যাকাউন্টে লগইন করুন</div>
+
+    <div class="form-group">
+      <label>ইমেইল ঠিকানা</label>
+      <input type="email" id="email" placeholder="example@email.com" autocomplete="email">
+    </div>
+    <div class="form-group">
+      <label>পাসওয়ার্ড</label>
+      <div style="position:relative">
+        <input type="password" id="password" placeholder="আপনার পাসওয়ার্ড" style="padding-right:44px" autocomplete="current-password">
+        <button onclick="togglePass()" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:18px" id="eye-btn">👁️</button>
+      </div>
+    </div>
+
+    <button class="btn btn-green btn-full" onclick="doLogin()">লগইন করুন</button>
+
+    <div style="text-align:center;margin:16px 0;color:var(--text-3);font-size:13px">অথবা</div>
+
+    <div class="auth-switch">
+      নতুন ব্যবহারকারী? <a href="/register">নিবন্ধন করুন</a>
+    </div>
+    <div class="auth-switch mt-8">
+      <a href="/">← হোমে ফিরুন</a>
+    </div>
+  </div>
+</div>
+
+<script src="/js/main.js"></script>
+<script>
+function togglePass() {
+  const p = document.getElementById('password');
+  p.type = p.type === 'password' ? 'text' : 'password';
+}
+
+async function doLogin() {
+  const email = document.getElementById('email').value.trim();
+  const password = document.getElementById('password').value;
+
+  if (!email || !password) {
+    showToast('সব তথ্য পূরণ করুন।', 'error'); return;
+  }
+
+  const btn = document.querySelector('.btn-green');
+  btn.disabled = true; btn.textContent = 'লগইন হচ্ছে...';
+
+  const res = await fetch('/auth/login', {
+    method: 'POST', headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({ email, password })
+  });
+  const data = await res.json();
+
+  if (data.success) {
+    showToast('লগইন সফল! 👋');
+    setTimeout(() => window.location.href = '/', 1000);
+  } else {
+    showToast(data.message, 'error');
+    btn.disabled = false; btn.textContent = 'লগইন করুন';
+  }
+}
+
+document.addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+</script>
+</body>
+</html>

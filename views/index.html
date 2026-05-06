@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ঘরের বাজার - তাজা পণ্য, দরজায় পৌঁছে যাবে</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div class="container">
+    <div class="navbar-inner">
+      <a href="/" class="navbar-logo">🛒 ঘরের <span>বাজার</span></a>
+      <div class="navbar-search">
+        <input type="text" id="search-input" placeholder="আলু, মাছ, চাল... খুঁজুন">
+        <button id="search-btn">🔍</button>
+      </div>
+      <div class="navbar-actions">
+        <a href="/products">
+          <span>🏪</span>
+          <span>পণ্য</span>
+        </a>
+        <a href="/cart" class="cart-icon">
+          <span>🛒</span>
+          <span>কার্ট</span>
+          <span class="badge" id="cart-count" style="display:none">0</span>
+        </a>
+        <a href="/login" id="user-btn">
+          <span>👤</span>
+          <span>লগইন</span>
+        </a>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- CATEGORY BAR -->
+<div class="cat-bar">
+  <div class="container">
+    <div class="cat-bar-inner" id="cat-bar"></div>
+  </div>
+</div>
+
+<!-- OFFERS STRIP -->
+<div class="offers-strip">
+  <div class="offers-strip-inner" id="offers-strip">
+    <span class="offer-tag">🔥 ইলিশ মাছে ১৫% ছাড়</span>
+    <span class="offer-tag">🥩 মুরগিতে বিশেষ অফার</span>
+    <span class="offer-tag">🥛 দুধ ও ডেইরিতে ১০% ছাড়</span>
+    <span class="offer-tag">🌾 চালে বিনামূল্যে ডেলিভারি</span>
+    <span class="offer-tag">🍎 তাজা ফলে ২০% ছাড়</span>
+    <span class="offer-tag">🔥 ইলিশ মাছে ১৫% ছাড়</span>
+    <span class="offer-tag">🥩 মুরগিতে বিশেষ অফার</span>
+    <span class="offer-tag">🥛 দুধ ও ডেইরিতে ১০% ছাড়</span>
+    <span class="offer-tag">🌾 চালে বিনামূল্যে ডেলিভারি</span>
+    <span class="offer-tag">🍎 তাজা ফলে ২০% ছাড়</span>
+  </div>
+</div>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="container">
+    <div class="hero-content">
+      <div>
+        <h1>তাজা বাজার<br><span>ঘরে বসেই</span> করুন!</h1>
+        <p>সেরা মানের শাকসবজি, মাছ, মাংস ও মুদি পণ্য এখন মাত্র ৬০ মিনিটে আপনার দরজায়।</p>
+        <div class="hero-btns">
+          <a href="/products" class="btn btn-orange">এখনই কিনুন 🛒</a>
+          <a href="/products?category=অফার" class="btn btn-outline" style="border-color:#fff;color:#fff">অফার দেখুন 🎁</a>
+        </div>
+      </div>
+      <div class="hero-image">🥦</div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="section" style="padding:24px 0;">
+  <div class="container">
+    <div class="features">
+      <div class="feature-item">
+        <div class="icon">⚡</div>
+        <h3>৬০ মিনিটে ডেলিভারি</h3>
+        <p>দ্রুত ও নিরাপদ ডেলিভারি</p>
+      </div>
+      <div class="feature-item">
+        <div class="icon">🌿</div>
+        <h3>তাজা ও মানসম্পন্ন</h3>
+        <p>সরাসরি বাজার থেকে সংগ্রহ</p>
+      </div>
+      <div class="feature-item">
+        <div class="icon">💰</div>
+        <h3>সাশ্রয়ী মূল্য</h3>
+        <p>বাজারের চেয়ে কম দামে</p>
+      </div>
+      <div class="feature-item">
+        <div class="icon">🔄</div>
+        <h3>সহজ রিটার্ন</h3>
+        <p>সন্তুষ্ট না হলে ফেরত</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CATEGORIES -->
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <h2 class="section-title">ক্যাটাগরি <span>অনুযায়ী কিনুন</span></h2>
+      <a href="/products" class="see-all">সব দেখুন →</a>
+    </div>
+    <div class="grid-4" id="categories-grid"></div>
+  </div>
+</section>
+
+<!-- FEATURED PRODUCTS -->
+<section class="section" style="background:#fff; padding:40px 0;">
+  <div class="container">
+    <div class="section-header">
+      <h2 class="section-title">জনপ্রিয় <span>পণ্যসমূহ</span></h2>
+      <a href="/products" class="see-all">সব দেখুন →</a>
+    </div>
+    <div class="grid-4" id="featured-products"></div>
+  </div>
+</section>
+
+<!-- PROMO BANNER -->
+<section class="section">
+  <div class="container">
+    <div style="background:linear-gradient(135deg,#f57c00,#ff9800);border-radius:16px;padding:40px;display:flex;align-items:center;justify-content:space-between;color:#fff;">
+      <div>
+        <h2 style="font-size:26px;font-weight:700;margin-bottom:8px;">প্রথম অর্ডারে ৫০ টাকা ছাড়!</h2>
+        <p style="opacity:0.9;margin-bottom:16px;">কোড ব্যবহার করুন: <strong>NEWUSER50</strong></p>
+        <a href="/products" class="btn" style="background:#fff;color:#f57c00;">এখনই কিনুন</a>
+      </div>
+      <div style="font-size:100px;opacity:0.3;">🎁</div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-logo">🛒 ঘরের <span>বাজার</span></div>
+        <p class="footer-desc">বাংলাদেশের বিশ্বস্ত অনলাইন গ্রোসারি শপ। তাজা পণ্য, সাশ্রয়ী মূল্য ও দ্রুত ডেলিভারি।</p>
+      </div>
+      <div class="footer-col">
+        <h4>দ্রুত লিঙ্ক</h4>
+        <ul>
+          <li><a href="/">হোম</a></li>
+          <li><a href="/products">পণ্য</a></li>
+          <li><a href="/cart">কার্ট</a></li>
+          <li><a href="/order-tracking">অর্ডার ট্র্যাক</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>ক্যাটাগরি</h4>
+        <ul>
+          <li><a href="/products?category=সবজি">সবজি</a></li>
+          <li><a href="/products?category=মাছ">মাছ</a></li>
+          <li><a href="/products?category=মাংস">মাংস</a></li>
+          <li><a href="/products?category=ফল">ফল</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>যোগাযোগ</h4>
+        <ul>
+          <li>📞 01700-000000</li>
+          <li>✉️ info@ghorerbazar.com</li>
+          <li>📍 ঢাকা, বাংলাদেশ</li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© ২০২৪ ঘরের বাজার। সর্বস্বত্ব সংরক্ষিত।</span>
+      <span>Made with ❤️ in Bangladesh</span>
+    </div>
+  </div>
+</footer>
+
+<script src="/js/main.js"></script>
+<script>
+const catIcons = { সবজি:'🥦', মাছ:'🐟', মাংস:'🥩', চাল:'🌾', তেল:'🫙', ডেইরি:'🥛', ডাল:'🫘', ফল:'🍎', মশলা:'🧄' };
+
+async function loadHome() {
+  const [pRes, cRes] = await Promise.all([
+    fetch('/products/all?sort=rating'),
+    fetch('/products/categories')
+  ]);
+  const { products } = await pRes.json();
+  const { categories } = await cRes.json();
+
+  // Category bar
+  const catBar = document.getElementById('cat-bar');
+  catBar.innerHTML = categories.map(c => `
+    <div class="cat-item" onclick="window.location.href='/products?category=${encodeURIComponent(c)}'">
+      <span class="cat-icon">${catIcons[c] || '🛍️'}</span>
+      <span>${c}</span>
+    </div>
+  `).join('');
+
+  // Categories grid
+  const catGrid = document.getElementById('categories-grid');
+  const counts = {};
+  products.forEach(p => counts[p.category] = (counts[p.category] || 0) + 1);
+  catGrid.innerHTML = categories.slice(0, 8).map(c => `
+    <div class="cat-card" onclick="window.location.href='/products?category=${encodeURIComponent(c)}'">
+      <div class="icon">${catIcons[c] || '🛍️'}</div>
+      <div class="name">${c}</div>
+      <div class="count">${counts[c] || 0}টি পণ্য</div>
+    </div>
+  `).join('');
+
+  // Featured products
+  const grid = document.getElementById('featured-products');
+  grid.innerHTML = products.slice(0, 8).map(p => productCard(p)).join('');
+}
+
+function productCard(p) {
+  return `
+  <div class="product-card" onclick="window.location.href='/products'">
+    <div class="product-img">
+      ${catIcons[p.category] || '🛍️'}
+    </div>
+    <div class="product-body">
+      <div class="product-name">${p.name}</div>
+      <div class="product-unit">প্রতি ${p.unit}</div>
+      <div class="product-footer">
+        <div>
+          <span class="product-price">৳${p.price}</span>
+        </div>
+        <button class="add-btn" onclick="event.stopPropagation();addToCart(${p.id},'${p.name}',${p.price},'${p.unit}')">+ যোগ করুন</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+loadHome();
+</script>
+</body>
+</html>

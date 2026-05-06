@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>অর্ডার ট্র্যাকিং - ঘরের বাজার</title>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="container">
+    <div class="navbar-inner">
+      <a href="/" class="navbar-logo">🛒 ঘরের <span>বাজার</span></a>
+      <div class="navbar-actions">
+        <a href="/products"><span>🏪</span><span>পণ্য</span></a>
+        <a href="/cart" class="cart-icon">
+          <span>🛒</span><span>কার্ট</span>
+          <span class="badge" id="cart-count" style="display:none">0</span>
+        </a>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<div class="tracking-page">
+  <!-- Search -->
+  <div class="track-search">
+    <h2>📍 অর্ডার ট্র্যাক করুন</h2>
+    <p>আপনার অর্ডার নম্বর দিয়ে লাইভ স্ট্যাটাস দেখুন</p>
+    <div class="track-input-row">
+      <input type="text" id="order-id-input" placeholder="অর্ডার নম্বর (যেমন: GB1234567890)">
+      <button class="btn btn-green" onclick="trackOrder()">ট্র্যাক করুন</button>
+    </div>
+  </div>
+
+  <!-- Result -->
+  <div id="track-result"></div>
+</div>
+
+<script src="/js/main.js"></script>
+<script>
+const statusInfo = {
+  confirmed:   { label: 'অর্ডার নিশ্চিত',        icon: '✅', desc: 'আপনার অর্ডার গ্রহণ করা হয়েছে' },
+  processing:  { label: 'প্যাকেজিং চলছে',         icon: '📦', desc: 'পণ্য প্যাক করা হচ্ছে' },
+  picked:      { label: 'পণ্য সংগ্রহ',             icon: '🏪', desc: 'ডেলিভারি ম্যান পণ্য নিয়েছেন' },
+  on_the_way:  { label: 'পথে আছে',                icon: '🛵', desc: 'আপনার কাছে আসছে' },
+  delivered:   { label: 'ডেলিভারি সম্পন্ন',       icon: '🎉', desc: 'পণ্য পৌঁছে গেছে!' }
+};
+
+const statusOrder = ['confirmed', 'processing', 'picked', 'on_the_way', 'delivered'];
+
+async function trackOrder() {
+  const id = document.getElementById('order-id-input').value.trim();
+  if (!id) { showToast('অর্ডার নম্বর দিন।', 'error'); return; }
+
+  const res = await fetch('/orders/track/' + id);
+  const data = await res.json();
+
+  if (!data.success) {
+    document.getElementById('track-result').innerHTML = `
+      <div class="card text-center" style="padding:40px">
+        <div style="font-size:60px">😔</div>
+        <h3 style="margin-top:12px">অর্ডার পাওয়া যায়নি</h3>
+        <p class="text-muted">অর্ডার নম্বরটি সঠিকভাবে লিখুন।</p>
+      </div>`;
+    return;
+  }
+
+  renderOrder(data.order);
+}
+
+function renderOrder(order) {
+  const currentIdx = statusOrder.indexOf(order.status);
+  const info = statusInfo[order.status];
+  const date = new Date(order.placedAt).toLocaleString('bn-BD');
+
+  document.getElementById('track-result').innerHTML = `
+    <div class="order-info">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px;padding-bottom:20px;border-bottom:1px solid var(--border)">
+        <div style="font-size:36px">${info.icon}</div>
+        <div>
+          <div style="font-size:18px;font-weight:700">${info.label}</div>
+          <div class="text-muted text-small">${info.desc}</div>
+        </div>
+        <div style="margin-left:auto;text-align:right">
+          <div class="text-small text-muted">অর্ডার নম্বর</div>
+          <div style="font-weight:700;color:var(--green)">#${order.id}</div>
+        </div>
+      </div>
+
+      <div class="order-meta">
+        <div class="meta-item"><label>গ্রাহক</label><span>${order.customer.name}</span></div>
+        <div class="meta-item"><label>মোবাইল</label><span>${order.customer.phone}</span></div>
+        <div class="meta-item"><label>ঠিকানা</label><span>${order.customer.address}, ${order.customer.area}</span></div>
+        <div class="meta-item"><label>অর্ডারের সময়</label><span>${date}</span></div>
+      </div>
+
+      <!-- Progress Bar -->
+      <div style="margin-bottom:24px">
+        <div style="display:flex;justify-content:space-between;margin-bottom:8px">
+          ${statusOrder.map((s, i) => `
+            <div style="text-align:center;flex:1">
+              <div style="font-size:20px;margin-bottom:4px;opacity:${i<=currentIdx?1:0.3}">${statusInfo[s].icon}</div>
+              <div style="font-size:10px;color:${i<=currentIdx?'var(--green)':'var(--text-3)'};font-weight:${i===currentIdx?700:400}">${statusInfo[s].label}</div>
+            </div>
+          `).join('')}
+        </div>
+        <div style="height:6px;background:var(--gray-2);border-radius:3px;overflow:hidden">
+          <div style="height:100%;background:var(--green);border-radius:3px;transition:width 0.5s;width:${(currentIdx/(statusOrder.length-1))*100}%"></div>
+        </div>
+      </div>
+
+      <!-- Timeline -->
+      <div class="status-timeline">
+        ${statusOrder.map((s, i) => {
+          const done = i < currentIdx;
+          const active = i === currentIdx;
+          const hist = order.statusHistory.find(h => h.status === s);
+          return `
+          <div class="status-step ${done?'done':''} ${active?'active':''}">
+            <div class="status-dot"></div>
+            <div class="status-label" style="color:${active?'var(--orange)':done?'var(--green)':'var(--text-3)'}">
+              ${statusInfo[s].icon} ${statusInfo[s].label}
+            </div>
+            <div class="status-time">${hist ? new Date(hist.time).toLocaleTimeString('bn-BD') : active ? 'চলছে...' : 'অপেক্ষায়'}</div>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>
+
+    <!-- Items -->
+    <div class="order-info">
+      <h3 style="margin-bottom:16px">অর্ডারকৃত পণ্য</h3>
+      ${order.items.map(i => `
+        <div class="flex-between text-small" style="padding:8px 0;border-bottom:1px solid var(--border)">
+          <span>${i.name} × ${i.quantity} ${i.unit}</span>
+          <span>৳${i.price * i.quantity}</span>
+        </div>`).join('')}
+      <div class="flex-between mt-8"><span class="text-muted text-small">ডেলিভারি</span><span>৳${order.delivery}</span></div>
+      <div class="flex-between" style="font-weight:700;font-size:16px;margin-top:8px;">
+        <span>মোট</span><span style="color:var(--green)">৳${order.grandTotal}</span>
+      </div>
+    </div>
+
+    ${order.status !== 'delivered' ? `
+    <div class="text-center">
+      <button class="btn btn-outline" onclick="simulateNext('${order.id}')">🔄 পরবর্তী স্ট্যাটাস সিমুলেট করুন (ডেমো)</button>
+    </div>` : ''}
+  `;
+}
+
+async function simulateNext(id) {
+  const res = await fetch('/orders/update-status/' + id, { method: 'POST' });
+  const data = await res.json();
+  if (data.success) renderOrder(data.order);
+}
+
+// Auto-load if ID in URL
+const params = new URLSearchParams(location.search);
+const urlId = params.get('id');
+if (urlId) {
+  document.getElementById('order-id-input').value = urlId;
+  trackOrder();
+}
+</script>
+</body>
+</html>
